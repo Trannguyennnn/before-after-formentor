@@ -1,5 +1,7 @@
 # Đưa Before & After lên GitHub Pages và kết nối Supabase
 
+**Video MP4/WebM:** xem [hướng dẫn cấu hình video](SUPABASE-VIDEO.md) để tạo bucket riêng tư và triển khai Edge Function.
+
 GitHub Pages phục vụ giao diện. Supabase Postgres lưu báo cáo, ảnh và nhận xét. Sau khi thiết lập, thêm ảnh hay gửi nhận xét không cần commit Git. Mentor mở cùng link, không cần tài khoản.
 
 **Trước khi bắt đầu:** ai có link báo cáo đều có thể xem, sửa và xóa nội dung. Không dùng ảnh hoặc dữ liệu nhạy cảm. Đây là bản Basic, chưa có thu hồi link, xác thực người sửa hay giới hạn số báo cáo mỗi người. Người biết địa chỉ API và khóa công khai có thể tạo báo cáo mới và tiêu hao quota. Chỉ dùng thử với nhóm tin cậy; trước khi mở rộng cần bổ sung kiểm soát ghi và hạn mức phía máy chủ.
@@ -42,7 +44,7 @@ Project mới chưa mở web thường có `0` báo cáo. Bảng nằm trong sch
 
 5. Tìm **Data API** trong dashboard (thường ở **Integrations** hoặc **Project Settings**). Bật Data API, đảm bảo **Exposed schemas** có `public`. **Không thêm `ba_private`, không tắt RLS, không cấp quyền đọc trực tiếp bảng cho `anon`.**
 
-Web gọi ba hàm qua `/rest/v1/rpc/`. Không cần tạo bucket Storage, bật Realtime, bật Anonymous Sign-ins hay cài SDK. Bản này lưu ảnh Base64 trong JSON và kiểm tra phiên bản định kỳ.
+Web gọi ba hàm qua `/rest/v1/rpc/`. Nếu chỉ dùng ảnh, không cần tạo bucket Storage, bật Realtime, bật Anonymous Sign-ins hay cài SDK. Bản này lưu ảnh Base64 trong JSON và kiểm tra phiên bản định kỳ.
 
 ## 4. Điền cấu hình cho web
 
@@ -96,7 +98,7 @@ Các lệnh dưới đây dành cho thư mục chưa khởi tạo Git và reposi
 
 ```bash
 git init -b main
-git add .gitignore index.html style.css app.js zoom.js storage.js config.js screens/0.png screens/1.png
+git add .gitignore index.html style.css app.js zoom.js video.js storage.js config.js screens/0.png screens/1.png
 git status --short
 git diff --cached -- config.js
 ```
@@ -123,7 +125,7 @@ Nếu đã có `origin`, kiểm tra bằng `git remote -v` thay vì thêm lại.
 
 ### Cách khác: dùng trình duyệt, không dùng terminal Git
 
-Nếu chưa làm bước 6.2, có thể chọn **uploading an existing file** trong repository trống. Kéo thả các file `index.html`, `style.css`, `app.js`, `zoom.js`, `storage.js`, `config.js` và thư mục `screens` chứa ảnh mẫu. Chọn **Commit changes**. Kiểm tra `screens/0.png` và `screens/1.png` giữ đúng đường dẫn, không kéo cả thư mục cha khiến `index.html` nằm thêm một cấp.
+Nếu chưa làm bước 6.2, có thể chọn **uploading an existing file** trong repository trống. Kéo thả các file `index.html`, `style.css`, `app.js`, `zoom.js`, `video.js`, `storage.js`, `config.js` và thư mục `screens` chứa ảnh mẫu. Chọn **Commit changes**. Kiểm tra `screens/0.png` và `screens/1.png` giữ đúng đường dẫn, không kéo cả thư mục cha khiến `index.html` nằm thêm một cấp.
 
 ## 7. Bật GitHub Pages
 

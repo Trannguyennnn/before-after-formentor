@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "artifactKind": "prototype",
   "id": "before-after-formentor",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "status": "draft",
   "responsiveLevel": 3,
   "interaction": "full-mock",

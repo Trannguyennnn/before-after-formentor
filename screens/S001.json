@@ -1,6 +1,6 @@
 {
   "id": "S001",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "design": {
     "id": "comparison-v1",
     "level": "basic",
@@ -72,22 +72,22 @@
         "phone-small": {
           "status": "captured",
           "path": "captures/S001/default/phone-small.png",
-          "version": "1.2.0"
+          "version": "1.3.0"
         },
         "phone-large": {
           "status": "captured",
           "path": "captures/S001/default/phone-large.png",
-          "version": "1.2.0"
+          "version": "1.3.0"
         },
         "tablet-portrait": {
           "status": "captured",
           "path": "captures/S001/default/tablet-portrait.png",
-          "version": "1.2.0"
+          "version": "1.3.0"
         },
         "tablet-landscape": {
           "status": "captured",
           "path": "captures/S001/default/tablet-landscape.png",
-          "version": "1.2.0"
+          "version": "1.3.0"
         }
       }
     },
@@ -100,22 +100,22 @@
         "phone-small": {
           "status": "captured",
           "path": "captures/S001/empty/phone-small.png",
-          "version": "1.2.0"
+          "version": "1.3.0"
         },
         "phone-large": {
           "status": "captured",
           "path": "captures/S001/empty/phone-large.png",
-          "version": "1.2.0"
+          "version": "1.3.0"
         },
         "tablet-portrait": {
           "status": "captured",
           "path": "captures/S001/empty/tablet-portrait.png",
-          "version": "1.2.0"
+          "version": "1.3.0"
         },
         "tablet-landscape": {
           "status": "captured",
           "path": "captures/S001/empty/tablet-landscape.png",
-          "version": "1.2.0"
+          "version": "1.3.0"
         }
       }
     }
@@ -127,7 +127,7 @@
         "empty",
         "default"
       ],
-      "trigger": "Dùng ảnh mẫu, chọn, thả hoặc dán ảnh",
+      "trigger": "Dùng ảnh mẫu, chọn, thả hoặc dán ảnh hay video",
       "effect": "Gán ảnh vào cột tương ứng, báo lỗi nếu không đọc được.",
       "to": {
         "screen": "S001",

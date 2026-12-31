@@ -257,7 +257,70 @@ try {
         );
         await p.frameLocator("iframe").first().locator("main").waitFor();
     }
+    await p.goto(url + "?screen=S001&state=empty");
+    const clip = Buffer.from(
+        await p.evaluate(async () => {
+            const canvas = document.createElement("canvas");
+            canvas.width = 160;
+            canvas.height = 240;
+            const context = canvas.getContext("2d");
+            document.body.prepend(canvas);
+            const stream = canvas.captureStream(20);
+            const recorder = new MediaRecorder(stream, {
+                mimeType: "video/webm;codecs=vp8",
+            });
+            const chunks = [];
+            recorder.ondataavailable = (e) => chunks.push(e.data);
+            const stopped = new Promise(
+                (resolve) => (recorder.onstop = resolve),
+            );
+            recorder.start();
+            for (let i = 0; i < 30; i++) {
+                context.fillStyle = i % 2 ? "red" : "blue";
+                context.fillRect(0, 0, 160, 240);
+                stream.getVideoTracks()[0].requestFrame();
+                await new Promise((r) => setTimeout(r, 50));
+            }
+            recorder.stop();
+            await stopped;
+            stream.getTracks().forEach((t) => t.stop());
+            return [...new Uint8Array(await new Blob(chunks).arrayBuffer())];
+        }),
+    );
+    assert(clip.length > 200, "Missing WebM test frames: " + clip.length);
+    const videoFile = {
+        name: "test.webm",
+        mimeType: "video/webm",
+        buffer: clip,
+    };
+    async function playing(t) {
+        await t.waitForFunction(() => {
+            const v = document.querySelector(".clip video");
+            return (
+                v &&
+                v.autoplay &&
+                v.loop &&
+                v.muted &&
+                !v.paused &&
+                v.currentTime > 0
+            );
+        });
+    }
+    await p.goto(url + "?new=1");
+    await p.locator("input[type=file]").first().setInputFiles(videoFile);
+    await playing(p);
+    await p.waitForTimeout(700);
+    await p.reload();
+    await playing(p);
+    await p.waitForFunction(() => {
+        const v = document.querySelector(".clip video");
+        const before = Number(v.dataset.last || 0);
+        v.dataset.last = String(v.currentTime);
+        return before > 0.5 && v.currentTime < before && !v.paused;
+    });
+    console.log("Local video autoplay, loop and reload OK");
     let doc = null;
+    const operations = [];
     async function remote() {
         const t = await page();
         await t.route("**/config.js", (r) =>
@@ -266,6 +329,19 @@ try {
                 body: 'globalThis.storeConfig={url:location.origin,publishableKey:"mock"}',
             }),
         );
+        await t.route("**/functions/v1/report-video", (r) => {
+            const { op, file } = r.request().postDataJSON();
+            operations.push(op);
+            if (op === "remove") assert(!JSON.stringify(doc).includes(file));
+            return r.fulfill({ json: { url: url + "signed/" + file } });
+        });
+        await t.route("**/signed/*", (r) => {
+            if (r.request().method() === "PUT") {
+                assert(r.request().postDataBuffer().includes(clip));
+                return r.fulfill({ json: {} });
+            }
+            return r.fulfill({ contentType: "video/webm", body: clip });
+        });
         await t.route("**/rpc/*", (r) => {
             const { p_data, p_rev } = r.request().postDataJSON();
             const op = r.request().url().split("_").pop();
@@ -296,6 +372,23 @@ try {
     await a.bringToFront();
     await a.evaluate(() => poll());
     assert.equal(await a.inputValue(".note"), "mentor");
+    await a.locator("input[type=file]").first().setInputFiles(videoFile);
+    await playing(a);
+    assert.match(doc.data.pairs[0].images[0], /^video:[0-9a-f]{32}\.webm$/);
+    await b.bringToFront();
+    await b.reload();
+    await playing(b);
+    await b.locator("input[type=file]").last().setInputFiles("screens/1.png");
+    await b.click(".compare");
+    await b.waitForSelector("#views video");
+    await b.waitForSelector("#views img");
+    await b.keyboard.press("Escape");
+    b.once("dialog", (d) => d.accept());
+    await b.locator(".slot").first().hover();
+    await b.click('[title="Xóa video"]');
+    await b.waitForTimeout(800);
+    assert(operations.includes("remove"));
+    console.log("Shared upload, replay, mixed media and cleanup OK");
     assert.deepEqual(errors, []);
     console.log("Shared edit via mock RPC OK");
 } finally {
