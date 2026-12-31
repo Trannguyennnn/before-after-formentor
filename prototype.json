@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "artifactKind": "prototype",
+  "id": "before-after-formentor",
+  "version": "1.2.0",
+  "status": "draft",
+  "responsiveLevel": 3,
+  "interaction": "full-mock",
+  "entry": { "screen": "S001", "state": "default" },
+  "appEntry": "index.html",
+  "tokens": "tokens.json",
+  "flows": "flows.json",
+  "viewports": [
+    {
+      "id": "phone-small",
+      "label": "Điện thoại nhỏ",
+      "width": 360,
+      "height": 800,
+      "device": "phone"
+    },
+    {
+      "id": "phone-large",
+      "label": "Điện thoại lớn",
+      "width": 412,
+      "height": 915,
+      "device": "phone"
+    },
+    {
+      "id": "tablet-portrait",
+      "label": "Tablet dọc",
+      "width": 800,
+      "height": 1280,
+      "device": "tablet"
+    },
+    {
+      "id": "tablet-landscape",
+      "label": "Tablet ngang",
+      "width": 1280,
+      "height": 800,
+      "device": "tablet"
+    }
+  ],
+  "screens": [
+    { "id": "S001", "title": "Báo cáo giao diện", "spec": "screens/S001.json" }
+  ]
+}

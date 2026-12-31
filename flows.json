@@ -1,0 +1,14 @@
+[
+  {
+    "id": "F001",
+    "title": "Nhận xét thay đổi",
+    "steps": [
+      { "screen": "S001", "state": "empty", "action": "A-add" },
+      { "screen": "S001", "state": "default", "action": "A-edit" },
+      { "screen": "S001", "state": "default", "action": "A-view" },
+      { "screen": "S001", "state": "default", "action": "A-send" },
+      { "screen": "S001", "state": "default", "action": "A-share" }
+    ],
+    "expected": "Nhận xét nằm dưới ảnh; trong viewer có cảnh báo không chia sẻ thật."
+  }
+]

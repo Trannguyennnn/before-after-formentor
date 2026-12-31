@@ -1,0 +1,215 @@
+{
+  "id": "S001",
+  "version": "1.2.0",
+  "design": {
+    "id": "comparison-v1",
+    "level": "basic",
+    "decision": "proposed",
+    "basis": "Yêu cầu desktop, ảnh lớn, người có link cùng sửa.",
+    "summary": "Hai ảnh nguyên tỷ lệ, nhận xét dưới từng cặp.",
+    "interactions": [
+      "Dán ảnh, phóng to và chuyển bản.",
+      "Nhận xét và chia sẻ."
+    ],
+    "openQuestions": []
+  },
+  "sources": [
+    {
+      "path": "app.js",
+      "symbol": "render"
+    },
+    {
+      "path": "zoom.js",
+      "symbol": "openZoom"
+    },
+    {
+      "path": "index.html"
+    },
+    {
+      "path": "style.css"
+    },
+    {
+      "path": "storage.js"
+    }
+  ],
+  "purpose": "Bàn giao thay đổi giao diện cho mentor.",
+  "layout": [
+    {
+      "id": "header",
+      "order": 1,
+      "role": "app-bar",
+      "placement": "fixed-top",
+      "content": "Thêm cặp, Sao chép link, Quản lý báo cáo",
+      "tokens": [
+        "color.primary"
+      ]
+    },
+    {
+      "id": "pairs",
+      "order": 2,
+      "role": "list",
+      "placement": "scroll-body",
+      "content": "Tên báo cáo, số cặp, hai ảnh, mũi tên Chỉnh sửa thành, mô tả, nhận xét",
+      "tokens": [
+        "spacing.gap",
+        "radius.control"
+      ]
+    }
+  ],
+  "responsive": {
+    "phone-small": "Xếp ảnh dọc, tên người gửi một hàng riêng.",
+    "phone-large": "Xếp dọc, thanh công cụ xuống dòng.",
+    "tablet-portrait": "Hai cột cách 76px.",
+    "tablet-landscape": "Chọn 1 cặp hoặc 2 cặp mỗi hàng. Dưới 1200px tự xếp 1 cặp."
+  },
+  "states": [
+    {
+      "id": "default",
+      "kind": "runtime",
+      "description": "Báo cáo mẫu có nhận xét",
+      "fixture": "screens/default.json",
+      "captures": {
+        "phone-small": {
+          "status": "captured",
+          "path": "captures/S001/default/phone-small.png",
+          "version": "1.2.0"
+        },
+        "phone-large": {
+          "status": "captured",
+          "path": "captures/S001/default/phone-large.png",
+          "version": "1.2.0"
+        },
+        "tablet-portrait": {
+          "status": "captured",
+          "path": "captures/S001/default/tablet-portrait.png",
+          "version": "1.2.0"
+        },
+        "tablet-landscape": {
+          "status": "captured",
+          "path": "captures/S001/default/tablet-landscape.png",
+          "version": "1.2.0"
+        }
+      }
+    },
+    {
+      "id": "empty",
+      "kind": "runtime",
+      "description": "Cặp chưa có ảnh",
+      "fixture": "screens/empty.json",
+      "captures": {
+        "phone-small": {
+          "status": "captured",
+          "path": "captures/S001/empty/phone-small.png",
+          "version": "1.2.0"
+        },
+        "phone-large": {
+          "status": "captured",
+          "path": "captures/S001/empty/phone-large.png",
+          "version": "1.2.0"
+        },
+        "tablet-portrait": {
+          "status": "captured",
+          "path": "captures/S001/empty/tablet-portrait.png",
+          "version": "1.2.0"
+        },
+        "tablet-landscape": {
+          "status": "captured",
+          "path": "captures/S001/empty/tablet-landscape.png",
+          "version": "1.2.0"
+        }
+      }
+    }
+  ],
+  "actions": [
+    {
+      "id": "A-add",
+      "from": [
+        "empty",
+        "default"
+      ],
+      "trigger": "Dùng ảnh mẫu, chọn, thả hoặc dán ảnh",
+      "effect": "Gán ảnh vào cột tương ứng, báo lỗi nếu không đọc được.",
+      "to": {
+        "screen": "S001",
+        "state": "default"
+      }
+    },
+    {
+      "id": "A-edit",
+      "from": [
+        "default"
+      ],
+      "trigger": "Sửa tiêu đề, mô tả, thêm cặp, di chuyển hoặc đảo ảnh",
+      "effect": "Cập nhật tại chỗ, giữ nhận xét theo cặp.",
+      "to": {
+        "screen": "S001",
+        "state": "default"
+      }
+    },
+    {
+      "id": "A-view",
+      "from": [
+        "default"
+      ],
+      "trigger": "Bấm ảnh hoặc So sánh song song",
+      "effect": "Phóng to, đổi bên, xem song song. Esc quay lại.",
+      "to": {
+        "screen": "S001",
+        "state": "default"
+      }
+    },
+    {
+      "id": "A-send",
+      "from": [
+        "default"
+      ],
+      "trigger": "Gửi hoặc Ctrl+Enter",
+      "effect": "Gắn nhận xét không rỗng vào đúng cặp.",
+      "to": {
+        "screen": "S001",
+        "state": "default"
+      }
+    },
+    {
+      "id": "A-share",
+      "from": [
+        "default"
+      ],
+      "trigger": "Sao chép link",
+      "effect": "Trang thật lưu rồi copy khi có Supabase; viewer thông báo giới hạn.",
+      "to": {
+        "screen": "S001",
+        "state": "default"
+      }
+    },
+    {
+      "id": "A-remove",
+      "from": [
+        "default"
+      ],
+      "trigger": "Xóa ảnh hoặc cặp",
+      "effect": "Chỉ xóa sau xác nhận, có thể hủy.",
+      "to": {
+        "screen": "S001",
+        "state": "default"
+      }
+    },
+    {
+      "id": "A-columns",
+      "from": [
+        "default",
+        "empty"
+      ],
+      "trigger": "Chọn 1 hoặc 2 cặp/hàng từ 1200px",
+      "effect": "Đổi bố cục tại chỗ, giữ bản nháp và lưu tùy chọn trên trình duyệt ngoài viewer.",
+      "to": {
+        "screen": "S001",
+        "state": "default"
+      }
+    }
+  ],
+  "assumptions": [
+    "Viewer dùng dữ liệu mẫu, reset bằng reload. Trang chính lưu thật."
+  ],
+  "openQuestions": []
+}

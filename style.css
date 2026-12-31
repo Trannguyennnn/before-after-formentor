@@ -494,6 +494,89 @@ body:has(dialog[open]) {
 output {
     font-variant-numeric: tabular-nums;
 }
+.layout-choice {
+    display: none;
+    margin-left: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: white;
+    padding: 2px;
+}
+.layout-choice button {
+    font-size: 13px;
+    min-height: 30px;
+    padding: 4px 10px;
+    border-radius: 5px;
+}
+@media (min-width: 1200px) {
+    .layout-choice {
+        display: flex;
+    }
+    .two-up {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        column-gap: 32px;
+    }
+    .two-up #pairs {
+        display: contents;
+    }
+    .two-up section {
+        min-width: 0;
+        column-gap: 6px;
+        padding-top: 14px;
+    }
+    .two-up section:nth-child(odd) {
+        position: relative;
+    }
+    .two-up section:nth-child(odd)::after {
+        content: "";
+        position: absolute;
+        inset: 14px -16px 0 auto;
+        border-right: 1px solid var(--line);
+    }
+    .two-up .grid {
+        grid-template-columns: minmax(0, 1fr) 60px minmax(0, 1fr);
+        width: 100%;
+    }
+    .two-up .arrow {
+        font-size: 12px;
+        line-height: 1.3;
+    }
+    .two-up .arrow svg {
+        width: 38px;
+    }
+    .two-up .slot .row {
+        font-size: 14px;
+    }
+    .two-up .row button,
+    .two-up .pair-tools button {
+        padding-inline: 6px;
+    }
+    .two-up .slot:is(:hover, :focus-within) .dimensions {
+        display: none;
+    }
+    .two-up .name {
+        font-size: 16px;
+    }
+    .two-up .number {
+        padding-right: 2px;
+    }
+    .two-up .pair-tools button {
+        font-size: 13px;
+        gap: 5px;
+    }
+    .two-up #more {
+        grid-column: 1 / -1;
+    }
+    .two-up #pairs:has(section:last-child:nth-child(odd)) + #more {
+        grid-column: 2;
+        border-style: dashed;
+        margin-top: 16px;
+        min-height: clamp(255px, 34vh, 450px);
+        align-self: center;
+    }
+}
 @media (max-width: 900px) {
     :root {
         --pad: 16px;

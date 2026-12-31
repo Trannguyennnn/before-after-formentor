@@ -1,0 +1,20 @@
+{
+  "title": "Cập nhật giao diện ứng dụng",
+  "pairs": [
+    {
+      "name": "Màn hình đăng nhập",
+      "note": "Tăng chiều cao nút và căn lại khoảng cách.",
+      "comments": [
+        {
+          "name": "Mentor",
+          "text": "Kiểm tra thêm khoảng cách giữa hai ô nhập nhé.",
+          "at": 1798704000000
+        }
+      ],
+      "images": [
+        "screens/0.png",
+        "screens/1.png"
+      ]
+    }
+  ]
+}

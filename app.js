@@ -24,6 +24,26 @@ let data,
     selected,
     stale = false;
 let nick = localStorage.getItem("nickname") || "";
+const layoutButtons = document.querySelectorAll(".layout-choice button");
+function setColumns(columns) {
+    $("#reports").classList.toggle("two-up", columns === "2");
+    for (const button of layoutButtons) {
+        button.setAttribute(
+            "aria-pressed",
+            String(button.dataset.columns === columns),
+        );
+    }
+}
+for (const button of layoutButtons) {
+    button.onclick = () => {
+        setColumns(button.dataset.columns);
+        if (!preview)
+            localStorage.setItem("reportColumns", button.dataset.columns);
+    };
+}
+setColumns(
+    !preview && localStorage.getItem("reportColumns") === "2" ? "2" : "1",
+);
 function toast(text) {
     const el = $("#toast");
     el.hidden = false;
