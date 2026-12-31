@@ -14,6 +14,8 @@ const pair = () => ({
 const preview = new URLSearchParams(location.search).get("screen") === "S001";
 const key = location.hash.slice(1) || uid();
 const drafts = new Map();
+let savedVideos = new Set();
+const uploads = new Set();
 let data,
     rev = 0,
     dirty = false,
@@ -63,17 +65,21 @@ function warn(text, label, action) {
 function stats() {
     const list = data.pairs;
     $("#sample").hidden = preview || list.some((p) => p.images.some(Boolean));
+    const media = list.flatMap((p) => p.images).filter(Boolean);
+    const count = media.filter(videos.isVideo).length;
     $("#stats").textContent =
-        `${list.length} cặp · ${list.reduce((n, p) => n + p.images.filter(Boolean).length, 0)} ảnh · ${list.reduce((n, p) => n + p.comments.length, 0)} nhận xét`;
+        `${list.length} cặp · ${media.length - count} ảnh · ${count} video · ${list.reduce((n, p) => n + p.comments.length, 0)} nhận xét`;
 }
 function status() {
-    $("#status").textContent = preview
-        ? "Bản thử"
-        : dirty || saving
-          ? "Chưa lưu"
-          : store.shared
-            ? "Đã lưu"
-            : "Đã lưu trên máy";
+    $("#status").textContent = pending
+        ? "Đang tải tệp…"
+        : preview
+          ? "Bản thử"
+          : dirty || saving
+            ? "Chưa lưu"
+            : store.shared
+              ? "Đã lưu"
+              : "Đã lưu trên máy";
 }
 function changed() {
     dirty = true;
@@ -93,7 +99,12 @@ async function save() {
         try {
             while (dirty) {
                 dirty = false;
+                const linked = videos.files(data);
                 rev = await store.save(key, rev, data);
+                for (const src of savedVideos) {
+                    if (!linked.has(src)) void videos.remove(key, src);
+                }
+                savedVideos = linked;
             }
             $("#notice").hidden = true;
             return true;
@@ -108,7 +119,13 @@ async function save() {
                     async () => {
                         try {
                             const next = uid();
-                            await store.save(next, 0, data);
+                            if (videos.files(data).size) {
+                                await store.save(next, 0, {
+                                    title: data.title,
+                                    pairs: [],
+                                });
+                                await videos.copy(next, data);
+                            } else await store.save(next, 0, data);
                             dirty = false;
                             location.replace(location.pathname + "#" + next);
                         } catch {
@@ -145,28 +162,69 @@ function bind(el, obj, field) {
 }
 const mime = /^image\/(png|jpeg|gif|webp)$/;
 async function put(p, i, file) {
-    if (!file || !mime.test(file.type))
-        return toast("Chọn ảnh PNG, JPEG, GIF hoặc WebP.");
-    if (p.images[i] && !confirm("Thay ảnh hiện tại?")) return;
+    const video = ["video/mp4", "video/webm"].includes(file?.type);
+    if (!video && !mime.test(file?.type))
+        return toast("Chọn PNG, JPEG, GIF, WebP, MP4 hoặc WebM.");
+    if (video && file.size > 50 * 1024 * 1024)
+        return toast("Video tối đa 50 MiB.");
+    const target = p.id + ":" + i;
+    if (uploads.has(target)) return toast("Ô này đang tải tệp.");
+    if (p.images[i] && !confirm("Thay tệp hiện tại?")) return;
+    const previous = p.images[i];
+    uploads.add(target);
     pending++;
+    status();
     try {
+        if (video) {
+            await videos.validate(file);
+            if (store.shared && !preview) {
+                if (!rev && !(await save())) return;
+                const src = await videos.upload(key, file);
+                if (!data.pairs.includes(p) || p.images[i] !== previous) {
+                    await videos.remove(key, src);
+                    return;
+                }
+                savedVideos.add(src);
+                p.images[i] = src;
+                changed();
+                if (await save()) render();
+                else {
+                    p.images[i] = previous;
+                    savedVideos.delete(src);
+                    await videos.remove(key, src);
+                    stats();
+                }
+                return;
+            }
+        }
         const url = await new Promise((resolve, reject) => {
             const reader = new FileReader();
             reader.onload = () => resolve(reader.result);
             reader.onerror = reject;
             reader.readAsDataURL(file);
         });
-        const img = new Image();
-        img.src = url;
-        await img.decode();
-        if (!data.pairs.includes(p)) return;
+        if (!video) {
+            const img = new Image();
+            img.src = url;
+            await img.decode();
+        }
+        if (!data.pairs.includes(p) || p.images[i] !== previous) return;
         p.images[i] = url;
         selected = null;
         refresh();
-    } catch {
-        toast("Không đọc được ảnh. Chọn tệp khác.");
+    } catch (error) {
+        console.warn("Media upload failed", error.name);
+        toast(
+            !video
+                ? "Không đọc được ảnh. Chọn tệp khác."
+                : error.message === "Unsupported video"
+                  ? "Video không tương thích. Thử MP4 H.264 hoặc WebM."
+                  : "Tải video thất bại. Kiểm tra kết nối và cấu hình Supabase Video.",
+        );
     } finally {
+        uploads.delete(target);
         pending--;
+        status();
     }
 }
 function slot(p, i) {
@@ -193,13 +251,28 @@ function slot(p, i) {
         file.value = "";
     };
     el.querySelector(".replace").onclick = () => file.click();
+    const kind = videos.isVideo(src) ? "video" : "ảnh";
+    el.querySelector(".danger").title = "Xóa " + kind;
     el.querySelector(".danger").onclick = () => {
-        if (confirm("Xóa ảnh " + side + "?")) {
+        if (confirm("Xóa " + kind + " " + side + "?")) {
             p.images[i] = "";
             refresh();
         }
     };
-    if (src) {
+    if (videos.isVideo(src)) {
+        const wrapper = document.createElement("div");
+        wrapper.className = "image clip";
+        wrapper.append(
+            videos.player(src, "Video bản " + side, (v) => {
+                el.classList.toggle("portrait", v.videoHeight > v.videoWidth);
+                el.querySelector(".dimensions").textContent =
+                    `${v.videoWidth} × ${v.videoHeight} px`;
+            }),
+        );
+        btn.replaceWith(wrapper);
+        el.querySelector(".expand").onclick = () =>
+            openZoom(p.images, i, p.name);
+    } else if (src) {
         const img = new Image();
         img.onload = () => {
             el.classList.toggle(
@@ -219,7 +292,7 @@ function slot(p, i) {
             openZoom(p.images, i, p.name);
     } else {
         el.classList.add("empty");
-        btn.innerHTML = `<svg viewBox="0 0 32 32"><path d="M28 15v10q0 3-3 3H7q-3 0-3-3V7q0-3 3-3h11M4 23l8-8 5 5 4-4 7 7M25 2v10m-5-5h10"/><circle cx="11" cy="10" r="2"/></svg><b>Thêm ảnh ${side}</b>Kéo thả hoặc nhấn để chọn<br><kbd>Ctrl + V</kbd>`;
+        btn.innerHTML = `<svg viewBox="0 0 32 32"><path d="M28 15v10q0 3-3 3H7q-3 0-3-3V7q0-3 3-3h11M4 23l8-8 5 5 4-4 7 7M25 2v10m-5-5h10"/><circle cx="11" cy="10" r="2"/></svg><b>Thêm ảnh hoặc video ${side}</b>Kéo thả hoặc nhấn để chọn<br>MP4, WebM · Tối đa 50 MiB<br><kbd>Ctrl + V</kbd>`;
         btn.onclick = () => file.click();
     }
     return el;
@@ -263,7 +336,7 @@ function render() {
             refresh();
         };
         remove.onclick = () => {
-            if (confirm("Xóa cặp này cùng ảnh và nhận xét?")) {
+            if (confirm("Xóa cặp này cùng tệp và nhận xét?")) {
                 data.pairs.splice(index, 1);
                 drafts.delete(p.id);
                 refresh();
@@ -359,7 +432,7 @@ $("#share").onclick = async () => {
         return toast(
             "Chưa thể chia sẻ. Cấu hình Supabase trong config.js theo SUPABASE.md.",
         );
-    if (pending) return toast("Đợi ảnh tải xong rồi sao chép lại.");
+    if (pending) return toast("Đợi tệp tải xong rồi sao chép lại.");
     if (!(await save())) return;
     try {
         await navigator.clipboard.writeText(location.href);
@@ -372,7 +445,8 @@ $("#options").onclick = async () => {
     $("#manage").showModal();
     const mb = (n) => (n / 1048576).toFixed(2) + " MiB";
     $("#usage").textContent =
-        "Dữ liệu báo cáo: " + mb(new Blob([JSON.stringify(data)]).size);
+        "Dữ liệu báo cáo (không tính video trên Storage): " +
+        mb(new Blob([JSON.stringify(data)]).size);
     $("#quota").textContent = store.shared
         ? "Xem hạn mức dự án trong Supabase Dashboard."
         : "Lưu trong trình duyệt.";
@@ -382,7 +456,7 @@ $("#options").onclick = async () => {
     }
 };
 $("#clear").onclick = () => {
-    if (confirm("Xóa tất cả cặp ảnh và nhận xét trong báo cáo này?")) {
+    if (confirm("Xóa tất cả cặp ảnh, video và nhận xét trong báo cáo này?")) {
         data.pairs = [];
         drafts.clear();
         refresh();
@@ -413,6 +487,7 @@ async function poll() {
         const next = await store.load(key);
         if (idle() && rev === old && next) {
             data = next.data;
+            savedVideos = videos.files(data);
             rev = next.rev;
             render();
             status();
@@ -453,6 +528,7 @@ async function start() {
             pairs: [pair()],
         };
         rev = doc?.rev || 0;
+        savedVideos = videos.files(data);
         localStorage.setItem(last, key);
         if (!doc) changed();
         setInterval(poll, 5000);

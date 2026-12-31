@@ -12,6 +12,7 @@
         <link rel="stylesheet" href="style.css" />
         <script defer src="config.js"></script>
         <script defer src="storage.js"></script>
+        <script defer src="video.js"></script>
         <script defer src="zoom.js"></script>
         <script defer src="app.js"></script>
     </head>
@@ -118,7 +119,7 @@
                         aria-label="Tên màn hình"
                     /><button title="Di chuyển lên">↑</button
                     ><button title="Di chuyển xuống">↓</button
-                    ><button title="Đổi ảnh hai bên">⇄</button
+                    ><button title="Đổi hai bên">⇄</button
                     ><button title="Xóa cặp" class="danger">×</button>
                 </div>
                 <div class="pair-tools">
@@ -180,14 +181,14 @@
                         <svg viewBox="0 0 24 24">
                             <path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5" />
                         </svg></button
-                    ><button class="replace">Thay ảnh</button
+                    ><button class="replace">Thay tệp</button
                     ><button title="Xóa ảnh" class="danger">×</button>
                 </div>
                 <button class="image"></button
                 ><input
                     type="file"
                     hidden
-                    accept="image/png,image/jpeg,image/webp,image/gif"
+                    accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm"
                 />
             </div>
         </template>

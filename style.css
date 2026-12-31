@@ -281,6 +281,11 @@ section > .row button:enabled:hover,
     background: white;
     cursor: zoom-in;
 }
+.image.clip {
+    cursor: auto;
+    text-align: center;
+}
+.image video,
 .image img {
     display: block;
     margin: auto;
@@ -484,6 +489,19 @@ body:has(dialog[open]) {
     background: #eef0f4;
     cursor: grab;
     touch-action: none;
+}
+#views.with-video div {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    cursor: auto;
+}
+#views.with-video :is(img, video) {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    max-height: 100%;
+    object-fit: contain;
 }
 #views img {
     display: block;
